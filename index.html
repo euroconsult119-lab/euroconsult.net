@@ -1,0 +1,1191 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Euro Consult | يورو كونسلت</title>
+    
+    <!-- Cairo Font from Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome (Updated to 6.5.1 to fix X icon) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Tailwind Config -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            dark: '#011c19',   
+                            primary: '#064e3b', 
+                            secondary: '#059669', 
+                            accent: '#d4af37', /* The requested Darker Gold color */
+                            light: '#f3f4f6'
+                        }
+                    },
+                    fontFamily: {
+                        arabic: ['Cairo', 'sans-serif'],
+                        english: ['Cairo', 'sans-serif'],
+                        sans: ['Cairo', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Base & Typography - FORCING CAIRO FONT (Except icons) */
+        html { scroll-behavior: smooth; background-color: #011c19; }
+        
+        *:not(i) { font-family: 'Cairo', sans-serif !important; }
+
+        /* Particle Canvas Background */
+        #particle-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+            opacity: 0.6;
+        }
+
+        /* Advanced Animations */
+        .fade-in-up {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 1s cubic-bezier(0.16, 1, 0.3, 1), transform 1s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .fade-in-up.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Ultimate Ken Burns Slider */
+        .slider-container {
+            position: relative;
+            height: 100vh;
+            width: 100%;
+            overflow: hidden;
+            background-color: #000;
+        }
+        .slide {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            transition: opacity 2s ease-in-out;
+            z-index: 1;
+        }
+        .slide.active {
+            opacity: 1;
+            z-index: 2;
+        }
+        .slide-bg {
+            position: absolute;
+            inset: -5%; 
+            background-size: cover;
+            background-position: center;
+            transform: scale(1.15);
+            transition: transform 10s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            filter: brightness(0.6) contrast(1.1);
+        }
+        .slide.active .slide-bg {
+            transform: scale(1);
+        }
+        .slider-overlay {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at center, transparent 0%, rgba(1, 28, 25, 0.8) 100%);
+            z-index: 3;
+            pointer-events: none;
+        }
+
+        /* Neon & Glow Text Effects (Updated to Darker Gold RGB: 212, 175, 55) */
+        .neon-text-gold { text-shadow: 0 0 10px rgba(212,175,55,0.5), 0 0 20px rgba(212,175,55,0.3); }
+        .neon-text-green { text-shadow: 0 0 15px rgba(5,150,105,0.6); }
+        .stat-glow { text-shadow: 0 0 20px rgba(5,150,105,0.5); }
+
+        /* Glassmorphism Elements */
+        .glass-nav {
+            background: rgba(1, 28, 25, 0.75);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+        }
+        
+        /* Navbar Link Underline Animation */
+        .nav-link { position: relative; display: inline-block; }
+        .nav-link::after {
+            content: ''; position: absolute; width: 0; height: 2px;
+            bottom: -4px; left: 50%; transform: translateX(-50%);
+            background-color: #d4af37; transition: width 0.3s ease;
+            box-shadow: 0 0 8px rgba(212,175,55,0.8);
+        }
+        .nav-link:hover::after { width: 100%; }
+
+        .glass-btn {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+        }
+        .glass-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(212,175,55,0.8);
+            box-shadow: 0 0 15px rgba(212,175,55,0.4);
+        }
+
+        /* Modern Card Hover with Neon Glow */
+        .modern-card {
+            background: rgba(255, 255, 255, 0.95);
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+        .modern-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 20px 40px -5px rgba(5,150,105,0.2), 0 0 20px rgba(5,150,105,0.1);
+            border-color: rgba(5,150,105,0.3);
+        }
+        .modern-card:hover .icon-wrapper {
+            background-color: #d4af37;
+            color: #011c19; 
+            transform: rotateY(180deg) scale(1.1);
+            box-shadow: 0 0 20px rgba(212,175,55,0.8);
+        }
+        .icon-wrapper {
+            transition: transform 0.6s ease, background-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
+            transform-style: preserve-3d;
+        }
+
+        /* Project Card Image Hover & Neon Glow */
+        .project-card { transition: box-shadow 0.4s ease; }
+        .project-card:hover {
+            box-shadow: 0 0 30px rgba(212,175,55,0.4);
+            z-index: 10;
+        }
+        .project-card img { transition: transform 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94); }
+        .project-card:hover img { transform: scale(1.15) rotate(1deg); }
+        .img-gradient-overlay::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(1,28,25,0.95) 0%, rgba(1,28,25,0.4) 50%, rgba(0,0,0,0) 100%);
+            transition: background 0.4s ease;
+        }
+        .project-card:hover .img-gradient-overlay::after {
+            background: linear-gradient(to top, rgba(1,28,25,0.98) 0%, rgba(6,78,59,0.5) 60%, rgba(0,0,0,0) 100%);
+        }
+
+        /* Accreditation Logos Box */
+        .accredit-box {
+            background: rgba(255,255,255,0.95);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .accredit-box:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(212,175,55,0.3);
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 antialiased overflow-x-hidden selection:bg-brand-accent selection:text-brand-dark">
+
+    <!-- Global Particle Background -->
+    <canvas id="particle-canvas"></canvas>
+
+    <!-- SPA Wrappers -->
+    <div id="main-content">
+        <!-- Navbar -->
+        <nav class="fixed w-full z-50 transition-all duration-500 glass-nav" id="navbar">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between h-20 items-center">
+                    <!-- Logo -->
+                    <a href="#home" class="flex-shrink-0 flex items-center hover:opacity-80 transition-opacity drop-shadow-[0_0_10px_rgba(255,255,255,0.2)]">
+                        <img src="https://image2url.com/r2/default/images/1771243215245-12599caa-f1d4-4d51-a368-4d3428cfeaa7.png" alt="شعار يورو كونسلت" class="h-8 w-auto object-contain">
+                    </a>
+
+                    <!-- Desktop Menu -->
+                    <div class="hidden lg:flex items-center space-x-7 rtl:space-x-reverse">
+                        <a href="#home" class="nav-link text-sm text-gray-200 hover:text-brand-accent font-bold tracking-wide transition-all" data-i18n="nav_home">الرئيسية</a>
+                        <a href="#about" class="nav-link text-sm text-gray-200 hover:text-brand-accent font-bold tracking-wide transition-all" data-i18n="nav_about">من نحن</a>
+                        <a href="#ranking" class="nav-link text-sm text-gray-200 hover:text-brand-accent font-bold tracking-wide transition-all" data-i18n="nav_ranking">الاعتمادات</a>
+                        <a href="#services" class="nav-link text-sm text-gray-200 hover:text-brand-accent font-bold tracking-wide transition-all" data-i18n="nav_services">الخدمات</a>
+                        <a href="#projects" class="nav-link text-sm text-gray-200 hover:text-brand-accent font-bold tracking-wide transition-all" data-i18n="nav_projects">المشاريع</a>
+                        <a href="#clients" class="nav-link text-sm text-gray-200 hover:text-brand-accent font-bold tracking-wide transition-all" data-i18n="nav_clients">عملائنا</a>
+                        
+                        <!-- Language Toggle -->
+                        <button id="lang-toggle" class="group relative inline-flex items-center justify-center px-5 py-2 text-sm font-bold text-brand-dark bg-brand-accent rounded-full overflow-hidden transition-all hover:scale-105 shadow-[0_0_15px_rgba(212,175,55,0.6)] focus:outline-none border border-yellow-300 mr-2 rtl:mr-0 rtl:ml-2">
+                            <span class="relative z-10 flex items-center gap-2">
+                                <i class="fas fa-globe"></i> EN
+                            </span>
+                            <div class="absolute inset-0 h-full w-full bg-white opacity-0 group-hover:opacity-20 transition-opacity"></div>
+                        </button>
+                    </div>
+
+                    <!-- Mobile menu button -->
+                    <div class="lg:hidden flex items-center gap-4">
+                        <button id="lang-toggle-mobile" class="text-brand-accent font-bold text-sm drop-shadow-[0_0_5px_rgba(212,175,55,0.8)]"><i class="fas fa-globe"></i> EN</button>
+                        <button id="mobile-menu-btn" class="text-white hover:text-brand-accent focus:outline-none drop-shadow-lg">
+                            <i class="fas fa-bars text-2xl"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mobile Menu -->
+            <div id="mobile-menu" class="hidden lg:hidden bg-brand-dark/95 backdrop-blur-xl border-t border-brand-accent/20 absolute w-full shadow-[0_20px_40px_rgba(0,0,0,0.8)]">
+                <div class="px-4 pt-4 pb-8 space-y-2 text-center">
+                    <a href="#home" class="block px-3 py-3 text-white font-bold hover:bg-brand-primary/50 hover:text-brand-accent rounded-xl transition" data-i18n="nav_home">الرئيسية</a>
+                    <a href="#about" class="block px-3 py-3 text-white font-bold hover:bg-brand-primary/50 hover:text-brand-accent rounded-xl transition" data-i18n="nav_about">من نحن</a>
+                    <a href="#ranking" class="block px-3 py-3 text-white font-bold hover:bg-brand-primary/50 hover:text-brand-accent rounded-xl transition" data-i18n="nav_ranking">الاعتمادات</a>
+                    <a href="#services" class="block px-3 py-3 text-white font-bold hover:bg-brand-primary/50 hover:text-brand-accent rounded-xl transition" data-i18n="nav_services">الخدمات</a>
+                    <a href="#projects" class="block px-3 py-3 text-white font-bold hover:bg-brand-primary/50 hover:text-brand-accent rounded-xl transition" data-i18n="nav_projects">المشاريع</a>
+                    <a href="#contact" class="block px-3 py-3 text-white font-bold hover:bg-brand-primary/50 hover:text-brand-accent rounded-xl transition" data-i18n="nav_contact">اتصل بنا</a>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Hero Section -->
+        <section id="home" class="slider-container flex items-center justify-center">
+            <div class="slider-overlay"></div>
+            
+            <!-- Slider Images -->
+            <div id="hero-slider" class="absolute inset-0 w-full h-full">
+                <div class="slide active">
+                    <div class="slide-bg" style="background-image: url('https://images.unsplash.com/photo-1494522855154-9297ac14b55f?auto=format&fit=crop&q=80&w=2560');"></div>
+                </div>
+                <div class="slide">
+                    <div class="slide-bg" style="background-image: url('https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&q=80&w=2560');"></div>
+                </div>
+                <div class="slide">
+                    <div class="slide-bg" style="background-image: url('https://images.unsplash.com/photo-1545620980-ff9d6e8b41cd?auto=format&fit=crop&q=80&w=2560');"></div>
+                </div>
+            </div>
+
+            <!-- Hero Content -->
+            <div class="relative z-20 text-center px-4 max-w-5xl fade-in-up mt-16">
+                <span class="inline-block py-1 px-5 rounded-full bg-black/40 border border-brand-accent/50 text-brand-accent font-bold text-sm mb-6 backdrop-blur-md shadow-[0_0_15px_rgba(212,175,55,0.2)] tracking-wider" data-i18n="hero_badge">رواد الاستشارات الهندسية العالمية</span>
+                
+                <h1 class="text-5xl md:text-7xl lg:text-8xl font-extrabold text-white mb-6 leading-tight drop-shadow-[0_5px_15px_rgba(0,0,0,0.8)] tracking-tight" data-i18n="hero_title">
+                    نصنع معالم الغد، <br/><span class="text-brand-accent neon-text-gold">اليوم</span>
+                </h1>
+                
+                <p class="text-xl md:text-2xl text-gray-200 mb-12 font-medium drop-shadow-xl max-w-4xl mx-auto leading-relaxed" data-i18n="hero_subtitle">
+                    حلول هندسية متكاملة، مستدامة ومبتكرة تمتد عبر الشرق الأوسط وأفريقيا لخدمة القطاعين العام والخاص بأعلى معايير الجودة العالمية والتكنولوجيا المتقدمة.
+                </p>
+                
+                <div class="flex flex-col sm:flex-row gap-6 justify-center items-center">
+                    <a href="#services" class="group relative inline-flex items-center justify-center px-10 py-4 font-bold text-brand-dark bg-brand-accent rounded-full overflow-hidden transition-all hover:scale-105 shadow-[0_0_25px_rgba(212,175,55,0.6)] border border-brand-accent w-full sm:w-auto text-lg" data-i18n="btn_services">
+                        <span class="relative z-10">اكتشف الإبداع الهندسي</span>
+                        <div class="absolute inset-0 h-full w-full bg-white opacity-0 group-hover:opacity-20 transition-opacity"></div>
+                    </a>
+                    <a href="#projects" class="glass-btn inline-flex items-center justify-center px-10 py-4 font-bold text-white rounded-full w-full sm:w-auto text-lg" data-i18n="btn_contact">
+                        تصفح مشاريعنا <i class="fas fa-play ml-3 rtl:mr-3 rtl:ml-0 rtl:rotate-180 text-sm group-hover:text-brand-accent transition-colors"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Slider Controls -->
+            <button onclick="prevSlide()" class="absolute left-4 md:left-10 z-20 w-14 h-14 rounded-full glass-btn flex items-center justify-center text-white hover:text-brand-accent text-xl">
+                <i class="fas fa-chevron-left"></i>
+            </button>
+            <button onclick="nextSlide()" class="absolute right-4 md:right-10 z-20 w-14 h-14 rounded-full glass-btn flex items-center justify-center text-white hover:text-brand-accent text-xl">
+                <i class="fas fa-chevron-right"></i>
+            </button>
+
+            <!-- Slider Dots -->
+            <div class="absolute bottom-12 left-0 right-0 z-20 flex justify-center gap-4" id="slider-dots">
+                <button class="w-12 h-1.5 rounded-full bg-brand-accent shadow-[0_0_10px_rgba(212,175,55,0.8)] transition-all duration-300" onclick="setSlide(0)"></button>
+                <button class="w-4 h-1.5 rounded-full bg-white/40 hover:bg-white transition-all duration-300" onclick="setSlide(1)"></button>
+                <button class="w-4 h-1.5 rounded-full bg-white/40 hover:bg-white transition-all duration-300" onclick="setSlide(2)"></button>
+            </div>
+            
+            <!-- Scroll Indicator -->
+            <div class="absolute bottom-8 right-8 z-20 hidden md:flex flex-col items-center gap-2 animate-bounce opacity-80 cursor-pointer" onclick="document.getElementById('about').scrollIntoView({behavior:'smooth'})">
+                <span class="text-white text-xs font-bold uppercase tracking-widest rotate-90 mb-8 neon-text-green">Discover</span>
+                <div class="w-8 h-12 border-2 border-white/50 rounded-full flex justify-center p-1">
+                    <div class="w-1 h-3 bg-brand-accent rounded-full animate-pulse shadow-[0_0_8px_rgba(212,175,55,1)]"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Stats Section -->
+        <section class="relative -mt-20 z-30 px-4 max-w-7xl mx-auto fade-in-up">
+            <div class="bg-brand-dark/90 backdrop-blur-xl rounded-3xl shadow-[0_20px_50px_rgba(0,0,0,0.5)] border border-brand-accent/20 p-10 grid grid-cols-2 md:grid-cols-4 gap-8 divide-x divide-white/10 rtl:divide-x-reverse text-center">
+                <div class="group hover:scale-105 transition-transform">
+                    <div class="text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-br from-brand-secondary to-green-300 mb-2 stat-glow"><span class="counter" data-target="25">0</span>+</div>
+                    <div class="text-sm font-bold text-gray-400 uppercase tracking-widest group-hover:text-brand-accent transition-colors" data-i18n="stat_years">عاماً من الخبرة</div>
+                </div>
+                <div class="group hover:scale-105 transition-transform">
+                    <div class="text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-br from-brand-secondary to-green-300 mb-2 stat-glow"><span class="counter" data-target="500">0</span>+</div>
+                    <div class="text-sm font-bold text-gray-400 uppercase tracking-widest group-hover:text-brand-accent transition-colors" data-i18n="stat_projects">مشروع منجز</div>
+                </div>
+                <div class="group hover:scale-105 transition-transform">
+                    <div class="text-5xl font-extrabold text-brand-accent mb-2 neon-text-gold"><span class="counter" data-target="15">0</span></div>
+                    <div class="text-sm font-bold text-gray-400 uppercase tracking-widest group-hover:text-brand-accent transition-colors" data-i18n="stat_branches">فرعاً حول العالم</div>
+                </div>
+                <div class="group hover:scale-105 transition-transform">
+                    <div class="text-5xl font-extrabold text-brand-accent mb-2 neon-text-gold">ISO</div>
+                    <div class="text-sm font-bold text-gray-400 uppercase tracking-widest group-hover:text-brand-accent transition-colors" data-i18n="stat_iso">معايير عالمية</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- About Section -->
+        <section id="about" class="py-32 bg-gray-50 relative overflow-hidden">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+                <div class="flex flex-col lg:flex-row items-center gap-16">
+                    
+                    <!-- Image Side (Upgraded) -->
+                    <div class="lg:w-5/12 w-full fade-in-up relative group">
+                        <!-- Neon Glow Behind -->
+                        <div class="absolute inset-0 bg-gradient-to-tr from-brand-primary to-brand-accent rounded-[2.5rem] opacity-30 blur-2xl group-hover:opacity-50 transition-all duration-700"></div>
+                        
+                        <!-- Image Container -->
+                        <div class="relative h-[600px] rounded-[2.5rem] overflow-hidden shadow-2xl group-hover:-translate-y-2 transition-transform duration-700">
+                            <img src="https://i.ytimg.com/vi/6mchWbrgS-0/maxresdefault.jpg" alt="نظرة عامة لشركة يورو كونسلت" class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-1000">
+                        </div>
+                    </div>
+                    
+                    <!-- Text Side -->
+                    <div class="lg:w-7/12 w-full fade-in-up" style="transition-delay: 200ms;">
+                        <div class="flex items-center gap-4 mb-6">
+                            <div class="h-[3px] w-16 bg-brand-accent shadow-[0_0_8px_rgba(212,175,55,0.6)]"></div>
+                            <h4 class="text-brand-accent font-extrabold tracking-widest uppercase text-sm" data-i18n="about_label">نظرة عامة</h4>
+                        </div>
+                        <h2 class="text-4xl md:text-5xl font-extrabold text-brand-dark mb-8 leading-tight" data-i18n="about_title">نرسخ أسس <span class="text-brand-secondary">التميز الهندسي</span></h2>
+                        <p class="text-gray-600 mb-6 leading-relaxed text-lg font-medium" data-i18n="about_desc1">
+                            يورو كونسلت هي شركة استشارات هندسية دولية متعددة التخصصات تأسست في المملكة العربية السعودية. على مر السنين، قمنا بتوسيع بصمتنا بسرعة لتقديم حلول هندسية مبتكرة، متكاملة، ومستدامة.
+                        </p>
+                        <p class="text-gray-500 mb-10 leading-relaxed text-lg font-medium" data-i18n="about_desc2">
+                            بفضل طواقمنا الهندسية المتمرسة وشبكة مكاتبنا، نفخر بتنفيذ مشاريع عملاقة تصنع الفارق للقطاعين العام والخاص بثقة وموثوقية عالية، محلياً وعالمياً.
+                        </p>
+                        
+                        <!-- Cards: Mission & Vision (Upgraded) -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                            <div class="bg-white p-8 rounded-[1.5rem] shadow-[0_10px_40px_rgba(0,0,0,0.04)] border-t-4 border-brand-primary hover:-translate-y-2 transition-all duration-300 group">
+                                <div class="w-14 h-14 rounded-full bg-brand-light flex items-center justify-center text-brand-primary mb-6 group-hover:bg-brand-primary group-hover:text-white transition-colors shadow-sm">
+                                    <i class="fas fa-bullseye text-2xl"></i>
+                                </div>
+                                <h3 class="text-2xl font-extrabold text-brand-dark mb-3" data-i18n="mission_title">مهمتنا</h3>
+                                <p class="text-gray-500 leading-relaxed font-medium" data-i18n="mission_desc">تقديم حلول هندسية مبتكرة وعالية الجودة بكفاءة وتنافسية لتعظيم القيمة المضافة لشركائنا.</p>
+                            </div>
+                            
+                            <div class="bg-white p-8 rounded-[1.5rem] shadow-[0_10px_40px_rgba(0,0,0,0.04)] border-t-4 border-brand-accent hover:-translate-y-2 transition-all duration-300 group">
+                                <div class="w-14 h-14 rounded-full bg-orange-50 flex items-center justify-center text-brand-accent mb-6 group-hover:bg-brand-accent group-hover:text-white transition-colors shadow-sm">
+                                    <i class="fas fa-eye text-2xl"></i>
+                                </div>
+                                <h3 class="text-2xl font-extrabold text-brand-dark mb-3" data-i18n="vision_title">رؤيتنا</h3>
+                                <p class="text-gray-500 leading-relaxed font-medium" data-i18n="vision_desc">الريادة العالمية كخيار أول للاستشارات الهندسية وإدارة المشروعات الكبرى.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Ranking & ISO Certificates -->
+        <section id="ranking" class="py-24 bg-[#011c19] relative overflow-hidden border-y-2 border-brand-accent/30">
+            <div class="absolute top-1/2 left-0 w-[400px] h-[400px] bg-brand-primary rounded-full mix-blend-screen filter blur-[120px] opacity-30 transform -translate-y-1/2"></div>
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+                <div class="text-center mb-16 fade-in-up">
+                    <div class="flex items-center justify-center gap-4 mb-4">
+                        <div class="h-[2px] w-12 bg-brand-accent shadow-[0_0_8px_rgba(212,175,55,0.6)]"></div>
+                        <h4 class="text-brand-accent font-extrabold tracking-widest uppercase text-sm neon-text-gold" data-i18n="ranking_label">الاعتمادات والتصنيف العالمي</h4>
+                        <div class="h-[2px] w-12 bg-brand-accent shadow-[0_0_8px_rgba(212,175,55,0.6)]"></div>
+                    </div>
+                    <h2 class="text-4xl md:text-5xl font-extrabold text-white mb-6 drop-shadow-lg" data-i18n="ranking_title">نلتزم بأعلى معايير الجودة</h2>
+                    <p class="text-gray-300 max-w-3xl mx-auto text-lg leading-relaxed font-medium" data-i18n="ranking_desc1">
+                        نفتخر بتواجدنا ضمن أفضل المكاتب الهندسية عالمياً في قائمة <strong class="text-brand-accent">ENR Ranking</strong>، والتزامنا الصارم بمعايير الأيزو العالمية (ISO 9001, 45001, 31000, 21502).
+                    </p>
+                </div>
+                
+                <!-- Logos Grid from official website -->
+                <div class="flex flex-wrap justify-center items-center gap-6 fade-in-up" style="transition-delay: 200ms;">
+                    <div class="accredit-box p-4 rounded-2xl w-40 h-32 flex items-center justify-center border border-white/20">
+                        <img src="https://euroconsult.com/wp-content/uploads/2020/02/sis.jpg" alt="ISO SIS" class="max-h-20 max-w-full object-contain mix-blend-multiply">
+                    </div>
+                    <div class="accredit-box p-4 rounded-2xl w-40 h-32 flex items-center justify-center border border-white/20">
+                        <img src="https://euroconsult.com/wp-content/uploads/2020/01/IRF-blue-RGB-globalR-WEB.png" alt="IRF" class="max-h-20 max-w-full object-contain">
+                    </div>
+                    <div class="accredit-box p-4 rounded-2xl w-40 h-32 flex items-center justify-center border border-white/20">
+                        <img src="https://euroconsult.com/wp-content/uploads/2020/01/tmmob.png" alt="TMMOB" class="max-h-20 max-w-full object-contain">
+                    </div>
+                    <div class="accredit-box p-4 rounded-2xl w-40 h-32 flex items-center justify-center border border-white/20 bg-white">
+                        <img src="https://euroconsult.com/wp-content/uploads/2020/01/engineering-news-record-enr-vector-logo.png" alt="ENR Ranking" class="max-h-20 max-w-full object-contain">
+                    </div>
+                    <div class="accredit-box p-4 rounded-2xl w-40 h-32 flex items-center justify-center border border-white/20 bg-white">
+                        <img src="https://euroconsult.com/wp-content/uploads/2020/01/first-quality-certification-logo-EE2CACDA7A-seeklogo.com_.png" alt="First Quality Certification" class="max-h-20 max-w-full object-contain">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Services Section -->
+        <section id="services" class="py-32 bg-white relative">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-20 fade-in-up">
+                    <div class="flex items-center justify-center gap-4 mb-4">
+                        <div class="h-[2px] w-12 bg-brand-accent shadow-[0_0_8px_rgba(212,175,55,0.6)]"></div>
+                        <h4 class="text-brand-accent font-extrabold tracking-widest uppercase text-sm" data-i18n="services_label">مجالات خبراتنا</h4>
+                        <div class="h-[2px] w-12 bg-brand-accent shadow-[0_0_8px_rgba(212,175,55,0.6)]"></div>
+                    </div>
+                    <h2 class="text-4xl md:text-6xl font-extrabold text-brand-dark" data-i18n="services_title">خدمات هندسية <span class="text-brand-secondary">متكاملة</span></h2>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
+                    <!-- Service 1 -->
+                    <div class="bg-gray-50/50 rounded-[2rem] p-10 modern-card fade-in-up" style="transition-delay: 100ms;">
+                        <div class="icon-wrapper w-20 h-20 bg-white shadow-lg text-brand-primary rounded-2xl flex items-center justify-center text-4xl mb-8">
+                            <i class="fas fa-road"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold text-brand-dark mb-4" data-i18n="srv_highway">الطرق السريعة والجسور</h3>
+                        <p class="text-gray-500 leading-relaxed text-lg font-medium" data-i18n="srv_highway_desc">تصميم هندسي متقدم للطرق الحضرية، التقاطعات، الجسور والأنفاق مع دراسات مرورية متكاملة.</p>
+                    </div>
+                    <!-- Service 2 -->
+                    <div class="bg-gray-50/50 rounded-[2rem] p-10 modern-card fade-in-up" style="transition-delay: 200ms;">
+                        <div class="icon-wrapper w-20 h-20 bg-white shadow-lg text-brand-primary rounded-2xl flex items-center justify-center text-4xl mb-8">
+                            <i class="fas fa-plane-departure"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold text-brand-dark mb-4" data-i18n="srv_airports">المطارات</h3>
+                        <p class="text-gray-500 leading-relaxed text-lg font-medium" data-i18n="srv_airports_desc">تخطيط وتصميم مرافق الطيران بما في ذلك المدارج، مباني الركاب، وتطوير البنية التحتية للملاحة.</p>
+                    </div>
+                    <!-- Service 3 -->
+                    <div class="bg-gray-50/50 rounded-[2rem] p-10 modern-card fade-in-up" style="transition-delay: 300ms;">
+                        <div class="icon-wrapper w-20 h-20 bg-white shadow-lg text-brand-primary rounded-2xl flex items-center justify-center text-4xl mb-8">
+                            <i class="fas fa-city"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold text-brand-dark mb-4" data-i18n="srv_masterplan">تخطيط المدن والمخططات</h3>
+                        <p class="text-gray-500 leading-relaxed text-lg font-medium" data-i18n="srv_masterplan_desc">تخطيط استراتيجي وعمراني للمدن والمشاريع الكبرى وتنسيق البيئة والمناظر الطبيعية.</p>
+                    </div>
+                    <!-- Service 4 -->
+                    <div class="bg-gray-50/50 rounded-[2rem] p-10 modern-card fade-in-up" style="transition-delay: 400ms;">
+                        <div class="icon-wrapper w-20 h-20 bg-white shadow-lg text-brand-primary rounded-2xl flex items-center justify-center text-4xl mb-8">
+                            <i class="fas fa-building"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold text-brand-dark mb-4" data-i18n="srv_buildings">المباني والمشاريع الكبرى</h3>
+                        <p class="text-gray-500 leading-relaxed text-lg font-medium" data-i18n="srv_buildings_desc">تصميم وإشراف على المجمعات السكنية، التجارية، المستشفيات، والمنشآت التعليمية وفق أعلى المعايير.</p>
+                    </div>
+                    <!-- Service 5 -->
+                    <div class="bg-gray-50/50 rounded-[2rem] p-10 modern-card fade-in-up" style="transition-delay: 500ms;">
+                        <div class="icon-wrapper w-20 h-20 bg-white shadow-lg text-brand-primary rounded-2xl flex items-center justify-center text-4xl mb-8">
+                            <i class="fas fa-water"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold text-brand-dark mb-4" data-i18n="srv_infra">البنية التحتية والبيئة</h3>
+                        <p class="text-gray-500 leading-relaxed text-lg font-medium" data-i18n="srv_infra_desc">هندسة شبكات المياه، الصرف الصحي، درء السيول، بالإضافة للدراسات البيئية المتخصصة.</p>
+                    </div>
+                    <!-- Service 6 -->
+                    <div class="bg-gray-50/50 rounded-[2rem] p-10 modern-card fade-in-up" style="transition-delay: 600ms;">
+                        <div class="icon-wrapper w-20 h-20 bg-white shadow-lg text-brand-primary rounded-2xl flex items-center justify-center text-4xl mb-8">
+                            <i class="fas fa-hard-hat"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold text-brand-dark mb-4" data-i18n="srv_pm">إدارة المشاريع والإشراف</h3>
+                        <p class="text-gray-500 leading-relaxed text-lg font-medium" data-i18n="srv_pm_desc">إشراف هندسي ميداني متكامل، إدارة العقود والمقاولين، والتحكم في الميزانيات والجداول الزمنية.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Featured Projects (Main View) -->
+        <section id="projects" class="py-32 bg-[#011c19] relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-[500px] h-[500px] bg-brand-primary rounded-full mix-blend-screen filter blur-[100px] opacity-20 animate-pulse"></div>
+            
+            <div class="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+                <div class="flex flex-col md:flex-row justify-between items-end mb-16 fade-in-up">
+                    <div>
+                        <div class="flex items-center gap-4 mb-4">
+                            <div class="h-[3px] w-16 bg-brand-accent shadow-[0_0_10px_rgba(212,175,55,0.8)]"></div>
+                            <h4 class="text-brand-accent font-extrabold tracking-widest uppercase text-sm neon-text-gold" data-i18n="projects_label">سجل إنجازاتنا</h4>
+                        </div>
+                        <h2 class="text-4xl md:text-6xl font-extrabold text-white drop-shadow-lg" data-i18n="projects_title">مشاريع تركت بصمة</h2>
+                    </div>
+                    <div class="mt-8 md:mt-0">
+                        <button onclick="toggleProjectsPage(true)" class="group flex items-center gap-3 text-brand-dark font-bold bg-brand-accent px-8 py-4 rounded-full hover:bg-white transition-all duration-300 shadow-[0_0_15px_rgba(212,175,55,0.5)]" data-i18n="btn_all_projects">
+                            تصفح كل المشاريع <i class="fas fa-arrow-left rtl:rotate-180 group-hover:-translate-x-1 transition-transform"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Projects Grid (Preview - 3 Projects) -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    
+                    <!-- Project 1: Roads -->
+                    <div class="group relative rounded-[2rem] overflow-hidden shadow-2xl fade-in-up project-card h-[450px]">
+                        <img src="https://pbs.twimg.com/media/GQ3GccvXQAAxzAz.jpg" alt="طريق مكة السريع" class="absolute inset-0 w-full h-full object-cover">
+                        <div class="img-gradient-overlay"></div>
+                        <div class="absolute bottom-0 left-0 right-0 p-8 z-10 translate-y-6 group-hover:translate-y-0 transition-transform duration-500">
+                            <div class="flex items-center gap-2 mb-4">
+                                <span class="w-2 h-2 rounded-full bg-brand-accent shadow-[0_0_8px_#d4af37] animate-pulse"></span>
+                                <span class="text-brand-accent text-sm font-bold uppercase tracking-wider neon-text-gold" data-i18n="proj_cat_roads">طرق وجسور</span>
+                            </div>
+                            <h3 class="text-white text-3xl font-extrabold mb-3 drop-shadow-md" data-i18n="proj_1_title">طريق جدة - مكة السريع المباشر</h3>
+                            <p class="text-gray-300 text-base opacity-0 h-0 group-hover:opacity-100 group-hover:h-auto transition-all duration-500 delay-100 leading-relaxed font-medium" data-i18n="proj_1_desc">دراسات وتصميم تفصيلي لـ 70 كم طريق مزدوج مع 8 تقاطعات حرة رئيسية. العميل: وزارة النقل السعودية.</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Project 2: Holy Sites -->
+                    <div class="group relative rounded-[2rem] overflow-hidden shadow-2xl fade-in-up project-card h-[450px]" style="transition-delay: 100ms;">
+                        <img src="https://vid.alarabiya.net/images/2023/06/25/311e9b41-cfd6-488c-bd56-111066d0f68e/311e9b41-cfd6-488c-bd56-111066d0f68e_16x9_1200x676.jpg" alt="المشاعر المقدسة ومنى" class="absolute inset-0 w-full h-full object-cover">
+                        <div class="img-gradient-overlay"></div>
+                        <div class="absolute bottom-0 left-0 right-0 p-8 z-10 translate-y-6 group-hover:translate-y-0 transition-transform duration-500">
+                            <div class="flex items-center gap-2 mb-4">
+                                <span class="w-2 h-2 rounded-full bg-brand-accent shadow-[0_0_8px_#d4af37] animate-pulse"></span>
+                                <span class="text-brand-accent text-sm font-bold uppercase tracking-wider neon-text-gold" data-i18n="proj_cat_holy">المشاعر المقدسة</span>
+                            </div>
+                            <h3 class="text-white text-3xl font-extrabold mb-3 drop-shadow-md" data-i18n="proj_4_title">تطوير مرافق المشاعر المقدسة</h3>
+                            <p class="text-gray-300 text-base opacity-0 h-0 group-hover:opacity-100 group-hover:h-auto transition-all duration-500 delay-100 leading-relaxed font-medium" data-i18n="proj_4_desc">أعمال إشراف، وتطوير البنية التحتية، وتنظيم إدارة الحشود في منى ومزدلفة وعرفة. العميل: وزارة الحج والعمرة.</p>
+                        </div>
+                    </div>
+
+                    <!-- Project 3: Infrastructure -->
+                    <div class="group relative rounded-[2rem] overflow-hidden shadow-2xl fade-in-up project-card h-[450px]" style="transition-delay: 200ms;">
+                        <img src="https://www.alyaum.com/uploads/images/2023/01/12/1805797.png" alt="بنية تحتية وسيول" class="absolute inset-0 w-full h-full object-cover bg-white">
+                        <div class="img-gradient-overlay"></div>
+                        <div class="absolute bottom-0 left-0 right-0 p-8 z-10 translate-y-6 group-hover:translate-y-0 transition-transform duration-500">
+                            <div class="flex items-center gap-2 mb-4">
+                                <span class="w-2 h-2 rounded-full bg-brand-accent shadow-[0_0_8px_#d4af37] animate-pulse"></span>
+                                <span class="text-brand-accent text-sm font-bold uppercase tracking-wider neon-text-gold" data-i18n="proj_cat_infra">بنية تحتية</span>
+                            </div>
+                            <h3 class="text-white text-3xl font-extrabold mb-3 drop-shadow-md" data-i18n="proj_6_title">شبكات درء أخطار السيول</h3>
+                            <p class="text-gray-300 text-base opacity-0 h-0 group-hover:opacity-100 group-hover:h-auto transition-all duration-500 delay-100 leading-relaxed font-medium" data-i18n="proj_6_desc">إعداد الدراسات الهيدرولوجية وتصميم شبكات وقنوات تصريف مياه الأمطار المعقدة لحماية المدن.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Clients Section -->
+        <section id="clients" class="py-24 bg-white border-b border-gray-100">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-16 fade-in-up">
+                    <div class="flex items-center justify-center gap-4 mb-4">
+                        <div class="h-[2px] w-12 bg-brand-accent shadow-[0_0_8px_rgba(212,175,55,0.6)]"></div>
+                        <h4 class="text-brand-accent font-extrabold tracking-widest uppercase text-sm" data-i18n="clients_label">شركاء النجاح</h4>
+                        <div class="h-[2px] w-12 bg-brand-accent shadow-[0_0_8px_rgba(212,175,55,0.6)]"></div>
+                    </div>
+                    <h2 class="text-4xl md:text-5xl font-extrabold text-brand-dark" data-i18n="clients_title">نعتز بثقة أهم القطاعات</h2>
+                </div>
+                
+                <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-6 items-center fade-in-up">
+                    <!-- Client 1 -->
+                    <div class="p-6 flex flex-col items-center justify-center bg-gray-50/50 rounded-2xl border border-gray-100 h-40 hover:bg-white hover:shadow-[0_10px_30px_rgba(212,175,55,0.2)] hover:-translate-y-2 hover:border-brand-accent transition-all duration-300 group gap-4">
+                        <img src="https://upload.wikimedia.org/wikipedia/ar/d/d9/%D8%B4%D8%B9%D8%A7%D8%B1_%D9%88%D8%B2%D8%A7%D8%B1%D8%A9_%D8%A7%D9%84%D9%86%D9%82%D9%84_%D9%88%D8%A7%D9%84%D8%AE%D8%AF%D9%85%D8%A7%D8%AA_%D8%A7%D9%84%D9%84%D9%88%D8%AC%D8%B3%D8%AA%D9%8A%D8%A9_%28%D8%A7%D9%84%D8%B3%D8%B9%D9%88%D8%AF%D9%8A%D8%A9%29.png" alt="شعار وزارة النقل" class="h-16 w-auto object-contain filter grayscale opacity-50 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-300">
+                        <span class="text-xs font-bold text-gray-400 group-hover:text-brand-dark text-center transition-colors">وزارة النقل</span>
+                    </div>
+                    <!-- Client 2 -->
+                    <div class="p-6 flex flex-col items-center justify-center bg-gray-50/50 rounded-2xl border border-gray-100 h-40 hover:bg-white hover:shadow-[0_10px_30px_rgba(212,175,55,0.2)] hover:-translate-y-2 hover:border-brand-accent transition-all duration-300 group gap-4">
+                        <img src="https://upload.wikimedia.org/wikipedia/ar/6/6a/Ministry_of_finance_new_logo.svg" alt="شعار وزارة المالية" class="h-16 w-auto object-contain filter grayscale opacity-50 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-300">
+                        <span class="text-xs font-bold text-gray-400 group-hover:text-brand-dark text-center transition-colors">وزارة المالية</span>
+                    </div>
+                    <!-- Client 3 -->
+                    <div class="p-6 flex flex-col items-center justify-center bg-gray-50/50 rounded-2xl border border-gray-100 h-40 hover:bg-white hover:shadow-[0_10px_30px_rgba(212,175,55,0.2)] hover:-translate-y-2 hover:border-brand-accent transition-all duration-300 group gap-4">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/6/65/Nhc_logo_wiki.png" alt="شعار الوطنية للإسكان" class="h-16 w-auto object-contain filter grayscale opacity-50 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-300">
+                        <span class="text-xs font-bold text-gray-400 group-hover:text-brand-dark text-center transition-colors">الوطنية للإسكان</span>
+                    </div>
+                    <!-- Client 4 -->
+                    <div class="p-6 flex flex-col items-center justify-center bg-gray-50/50 rounded-2xl border border-gray-100 h-40 hover:bg-white hover:shadow-[0_10px_30px_rgba(212,175,55,0.2)] hover:-translate-y-2 hover:border-brand-accent transition-all duration-300 group gap-4">
+                        <img src="https://my.gov.sa/files/2025-11/ffe16fnamajfykme0x1da743xgh12xhz.png" alt="شعار الهيئة الملكية لمكة" class="h-16 w-auto object-contain filter grayscale opacity-50 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-300">
+                        <span class="text-xs font-bold text-gray-400 group-hover:text-brand-dark text-center transition-colors">الهيئة الملكية لمكة</span>
+                    </div>
+                    <!-- Client 5 -->
+                    <div class="p-6 flex flex-col items-center justify-center bg-gray-50/50 rounded-2xl border border-gray-100 h-40 hover:bg-white hover:shadow-[0_10px_30px_rgba(212,175,55,0.2)] hover:-translate-y-2 hover:border-brand-accent transition-all duration-300 group gap-4">
+                        <img src="https://upload.wikimedia.org/wikipedia/en/thumb/c/cf/Riyadh_Municipality_Logo.svg/250px-Riyadh_Municipality_Logo.svg.png" alt="شعار أمانة الرياض" class="h-16 w-auto object-contain filter grayscale opacity-50 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-300">
+                        <span class="text-xs font-bold text-gray-400 group-hover:text-brand-dark text-center transition-colors">أمانة الرياض</span>
+                    </div>
+                    <!-- Client 6 -->
+                    <div class="p-6 flex flex-col items-center justify-center bg-gray-50/50 rounded-2xl border border-gray-100 h-40 hover:bg-white hover:shadow-[0_10px_30px_rgba(212,175,55,0.2)] hover:-translate-y-2 hover:border-brand-accent transition-all duration-300 group gap-4">
+                        <img src="https://upload.wikimedia.org/wikipedia/ar/c/c2/%D9%87%D9%8A%D8%A6%D8%A9_%D8%AA%D8%B7%D9%88%D9%8A%D8%B1_%D9%85%D9%86%D8%B7%D9%82%D8%A9_%D8%A7%D9%84%D9%85%D8%AF%D9%8A%D9%86%D8%A9_%D8%A7%D9%84%D9%85%D9%86%D9%88%D8%B1%D8%A9.svg" alt="شعار تطوير المدينة" class="h-16 w-auto object-contain filter grayscale opacity-50 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-300">
+                        <span class="text-xs font-bold text-gray-400 group-hover:text-brand-dark text-center transition-colors">تطوير المدينة</span>
+                    </div>
+                    <!-- Client 7 -->
+                    <div class="p-6 flex flex-col items-center justify-center bg-gray-50/50 rounded-2xl border border-gray-100 h-40 hover:bg-white hover:shadow-[0_10px_30px_rgba(212,175,55,0.2)] hover:-translate-y-2 hover:border-brand-accent transition-all duration-300 group gap-4">
+                        <img src="https://haj.gov.sa/_next/image?url=https%3A%2F%2Fhaj.gov.sa%2Fs-core%2F-%2Fmedia%2FProject%2FHAJJ%2FHajj-Logos%2FHeader-Logo.svg%3Fiar%3D0%26hash%3DEA30CCD6D55090BA41D3BA548A24E24A&w=256&q=75" alt="شعار وزارة الحج والعمرة" class="h-16 w-auto object-contain filter grayscale opacity-50 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-300">
+                        <span class="text-xs font-bold text-gray-400 group-hover:text-brand-dark text-center transition-colors">وزارة الحج والعمرة</span>
+                    </div>
+                    <!-- Client 8 -->
+                    <div class="p-6 flex flex-col items-center justify-center bg-gray-50/50 rounded-2xl border border-gray-100 h-40 hover:bg-white hover:shadow-[0_10px_30px_rgba(212,175,55,0.2)] hover:-translate-y-2 hover:border-brand-accent transition-all duration-300 group gap-4">
+                        <img src="https://upload.wikimedia.org/wikipedia/ar/7/74/Saudi_Wildlife_Authority.png" alt="شعار المركز الوطني للحياة الفطرية" class="h-16 w-auto object-contain filter grayscale opacity-50 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-300">
+                        <span class="text-xs font-bold text-gray-400 group-hover:text-brand-dark text-center transition-colors">الحياة الفطرية</span>
+                    </div>
+                    <!-- Client 9 -->
+                    <div class="p-6 flex flex-col items-center justify-center bg-gray-50/50 rounded-2xl border border-gray-100 h-40 hover:bg-white hover:shadow-[0_10px_30px_rgba(212,175,55,0.2)] hover:-translate-y-2 hover:border-brand-accent transition-all duration-300 group gap-4">
+                        <img src="https://i0.wp.com/ksalogo.com/wp-content/uploads/2024/12/Zakat-Tax-and-Customs-Authority-2-01.png?fit=1000%2C1000&ssl=1" alt="شعار هيئة الزكاة والضريبة" class="h-16 w-auto object-contain filter grayscale opacity-50 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-300">
+                        <span class="text-xs font-bold text-gray-400 group-hover:text-brand-dark text-center transition-colors">الزكاة والضريبة</span>
+                    </div>
+                    <!-- Client 10 -->
+                    <div class="p-6 flex flex-col items-center justify-center bg-gray-50/50 rounded-2xl border border-gray-100 h-40 hover:bg-white hover:shadow-[0_10px_30px_rgba(212,175,55,0.2)] hover:-translate-y-2 hover:border-brand-accent transition-all duration-300 group gap-4">
+                        <img src="https://upload.wikimedia.org/wikipedia/ar/thumb/5/55/%D8%B4%D8%B9%D8%A7%D8%B1_%D8%A3%D9%85%D8%A7%D9%84%D8%A7_%D8%A7%D9%84%D8%B1%D8%B3%D9%85%D9%8A.svg/250px-%D8%B4%D8%B9%D8%A7%D8%B1_%D8%A3%D9%85%D8%A7%D9%84%D8%A7_%D8%A7%D9%84%D8%B1%D8%B3%D9%85%D9%8A.svg.png" alt="شعار أمالا AMAALA" class="h-16 w-auto object-contain filter grayscale opacity-50 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-300">
+                        <span class="text-xs font-bold text-gray-400 group-hover:text-brand-dark text-center transition-colors">أمالا AMAALA</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer / Contact -->
+        <footer id="contact" class="bg-[#011c19] text-white pt-24 pb-12 relative overflow-hidden border-t-2 border-brand-accent/30">
+            <!-- Decoration / Glow -->
+            <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-brand-primary via-brand-accent to-brand-primary shadow-[0_0_20px_#d4af37]"></div>
+            
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-12 mb-16">
+                    <!-- Brand & Socials (Span 5) -->
+                    <div class="md:col-span-5">
+                        <div class="mb-8 inline-block">
+                            <img src="https://image2url.com/r2/default/images/1771243215245-12599caa-f1d4-4d51-a368-4d3428cfeaa7.png" alt="شعار يورو كونسلت الأبيض" class="h-14 w-auto object-contain filter brightness-0 invert opacity-100 drop-shadow-[0_0_15px_rgba(255,255,255,0.3)]">
+                        </div>
+                        <p class="text-gray-400 leading-relaxed mb-8 text-lg pr-0 md:pr-8 font-medium" data-i18n="footer_desc">
+                            نقدم استشارات هندسية احترافية مدعومة بعقود من الخبرة العالمية وشهادات الأيزو المعتمدة (ISO 9001, 45001, 31000, 21502). شريكك الموثوق لبناء المستقبل.
+                        </p>
+                        <!-- Social Media Links (Fixed X Icon) -->
+                        <div class="flex flex-wrap gap-4">
+                            <a href="https://www.facebook.com/Euroconsult_Com-118746613263547" target="_blank" class="w-12 h-12 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-gray-300 hover:bg-brand-accent hover:text-brand-dark hover:border-brand-accent hover:shadow-[0_0_15px_rgba(212,175,55,0.6)] transition-all hover:-translate-y-1"><i class="fa-brands fa-facebook-f text-xl"></i></a>
+                            
+                            <!-- X (Twitter) Icon Updated -->
+                            <a href="https://x.com/Euroconsult_Com" target="_blank" class="w-12 h-12 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-gray-300 hover:bg-brand-accent hover:text-brand-dark hover:border-brand-accent hover:shadow-[0_0_15px_rgba(212,175,55,0.6)] transition-all hover:-translate-y-1"><i class="fa-brands fa-x-twitter text-xl"></i></a>
+                            
+                            <a href="https://www.linkedin.com/company/11372811" target="_blank" class="w-12 h-12 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-gray-300 hover:bg-brand-accent hover:text-brand-dark hover:border-brand-accent hover:shadow-[0_0_15px_rgba(212,175,55,0.6)] transition-all hover:-translate-y-1"><i class="fa-brands fa-linkedin-in text-xl"></i></a>
+                            <a href="https://www.youtube.com/channel/UCXxc62q3JJZSLkiqSg030lw/videos" target="_blank" class="w-12 h-12 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-gray-300 hover:bg-brand-accent hover:text-brand-dark hover:border-brand-accent hover:shadow-[0_0_15px_rgba(212,175,55,0.6)] transition-all hover:-translate-y-1"><i class="fa-brands fa-youtube text-xl"></i></a>
+                            <a href="https://www.instagram.com/euroconsult_com/" target="_blank" class="w-12 h-12 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-gray-300 hover:bg-brand-accent hover:text-brand-dark hover:border-brand-accent hover:shadow-[0_0_15px_rgba(212,175,55,0.6)] transition-all hover:-translate-y-1"><i class="fa-brands fa-instagram text-xl"></i></a>
+                        </div>
+                    </div>
+
+                    <!-- Offices (Span 4) -->
+                    <div class="md:col-span-4">
+                        <h4 class="text-xl font-bold mb-8 text-white flex items-center gap-3" data-i18n="footer_offices">
+                            <div class="w-2 h-2 rounded-full bg-brand-accent shadow-[0_0_8px_#d4af37]"></div> مكاتبنا الرئيسية
+                        </h4>
+                        <ul class="space-y-6 text-gray-400">
+                            <li class="flex items-start gap-4">
+                                <div class="w-10 h-10 rounded-lg bg-brand-accent/10 border border-brand-accent/30 flex items-center justify-center shrink-0 text-brand-accent shadow-[0_0_10px_rgba(212,175,55,0.2)]"><i class="fas fa-map-marker-alt"></i></div>
+                                <div>
+                                    <strong class="text-white block mb-3 text-lg font-bold" data-i18n="office_ksa">المملكة العربية السعودية</strong>
+                                    <!-- City Map Links -->
+                                    <div class="flex flex-wrap gap-2">
+                                        <a href="https://maps.app.goo.gl/2oMPw3wgKiVjCEtY8" target="_blank" class="px-3 py-1 bg-white/5 border border-white/10 rounded-md hover:bg-brand-accent hover:text-brand-dark hover:border-brand-accent transition-all font-bold text-sm shadow-sm" data-i18n="loc_riyadh">الرياض</a>
+                                        <a href="https://maps.app.goo.gl/VLgnvcdAGLy9h7gi9" target="_blank" class="px-3 py-1 bg-white/5 border border-white/10 rounded-md hover:bg-brand-accent hover:text-brand-dark hover:border-brand-accent transition-all font-bold text-sm shadow-sm" data-i18n="loc_makkah">مكة المكرمة</a>
+                                        <a href="https://maps.app.goo.gl/LUucF5MknMLJWEEy8" target="_blank" class="px-3 py-1 bg-white/5 border border-white/10 rounded-md hover:bg-brand-accent hover:text-brand-dark hover:border-brand-accent transition-all font-bold text-sm shadow-sm" data-i18n="loc_madinah">المدينة المنورة</a>
+                                        <a href="https://maps.app.goo.gl/ps4z9SAZSwMLiFfeA" target="_blank" class="px-3 py-1 bg-white/5 border border-white/10 rounded-md hover:bg-brand-accent hover:text-brand-dark hover:border-brand-accent transition-all font-bold text-sm shadow-sm" data-i18n="loc_dammam">الدمام</a>
+                                    </div>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Contact (Span 3) -->
+                    <div class="md:col-span-3">
+                        <h4 class="text-xl font-bold mb-8 text-white flex items-center gap-3" data-i18n="footer_contact">
+                            <div class="w-2 h-2 rounded-full bg-brand-accent shadow-[0_0_8px_#d4af37]"></div> تواصل معنا
+                        </h4>
+                        <ul class="space-y-4 text-gray-400 font-medium">
+                            <li>
+                                <a href="tel:+966114756655" class="flex items-center gap-4 p-3 rounded-xl hover:bg-white/5 border border-transparent hover:border-white/10 transition-all group">
+                                    <div class="w-8 flex justify-center"><i class="fas fa-phone text-brand-accent group-hover:scale-110 transition-all drop-shadow-[0_0_5px_rgba(212,175,55,0.5)]"></i></div>
+                                    <span class="group-hover:text-white transition-colors" dir="ltr">+966 11 475 6655</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="mailto:info@euroconsult.net" class="flex items-center gap-4 p-3 rounded-xl hover:bg-white/5 border border-transparent hover:border-white/10 transition-all group">
+                                    <div class="w-8 flex justify-center"><i class="fas fa-envelope text-brand-accent group-hover:scale-110 transition-all drop-shadow-[0_0_5px_rgba(212,175,55,0.5)]"></i></div>
+                                    <span class="group-hover:text-white transition-colors">info@euroconsult.net</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="https://www.euroconsult.net" target="_blank" class="flex items-center gap-4 p-3 rounded-xl hover:bg-white/5 border border-transparent hover:border-white/10 transition-all group">
+                                    <div class="w-8 flex justify-center"><i class="fas fa-link text-brand-accent group-hover:scale-110 transition-all drop-shadow-[0_0_5px_rgba(212,175,55,0.5)]"></i></div>
+                                    <span class="group-hover:text-white transition-colors" dir="ltr">www.euroconsult.net</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Bottom Copyright -->
+                <div class="border-t border-white/10 pt-8 flex flex-col md:flex-row justify-between items-center text-sm text-gray-500 font-medium">
+                    <p data-i18n="copyright">© 2026 يورو كونسلت للاستشارات الهندسية. جميع الحقوق محفوظة.</p>
+                </div>
+            </div>
+        </footer>
+    </div>
+    <!-- END OF MAIN CONTENT -->
+
+    <!-- ========================================== -->
+    <!-- SEPARATE ALL PROJECTS PAGE (SPA Section)   -->
+    <!-- ========================================== -->
+    <div id="all-projects-page" class="hidden min-h-screen bg-[#011c19] relative z-50 py-20 pb-32">
+        <div class="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
+            
+            <!-- Header for Projects Page -->
+            <div class="flex justify-between items-center mb-16 border-b border-white/10 pb-8">
+                <div>
+                    <h2 class="text-4xl md:text-5xl font-extrabold text-white drop-shadow-lg mb-4" data-i18n="page_projects_title">سجل المشاريع الشامل</h2>
+                    <p class="text-brand-accent text-lg font-medium neon-text-gold" data-i18n="page_projects_desc">استكشف إنجازات يورو كونسلت محلياً وعالمياً</p>
+                </div>
+                <button onclick="toggleProjectsPage(false)" class="group flex items-center gap-3 text-brand-dark font-bold bg-white px-6 py-3 rounded-full hover:bg-brand-accent transition-all duration-300 shadow-lg">
+                    <i class="fas fa-arrow-right rtl:rotate-180 group-hover:-translate-x-1 transition-transform"></i> <span data-i18n="btn_back">العودة للرئيسية</span>
+                </button>
+            </div>
+
+            <!-- Full Projects Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                
+                <!-- Project 1 -->
+                <div class="group relative rounded-[2rem] overflow-hidden shadow-2xl project-card h-[400px]">
+                    <img src="https://pbs.twimg.com/media/GQ3GccvXQAAxzAz.jpg" alt="طريق مكة السريع" class="absolute inset-0 w-full h-full object-cover">
+                    <div class="img-gradient-overlay"></div>
+                    <div class="absolute bottom-0 left-0 right-0 p-8 z-10 translate-y-6 group-hover:translate-y-0 transition-transform duration-500">
+                        <span class="text-brand-accent text-sm font-bold uppercase tracking-wider neon-text-gold mb-2 block" data-i18n="proj_cat_roads">طرق وجسور</span>
+                        <h3 class="text-white text-2xl font-extrabold mb-3" data-i18n="proj_1_title">طريق جدة - مكة السريع المباشر</h3>
+                        <p class="text-gray-300 text-sm opacity-0 h-0 group-hover:opacity-100 group-hover:h-auto transition-all duration-500 leading-relaxed font-medium" data-i18n="proj_1_desc">دراسات وتصميم تفصيلي لـ 70 كم طريق مزدوج مع 8 تقاطعات حرة رئيسية. العميل: وزارة النقل السعودية.</p>
+                    </div>
+                </div>
+                
+                <!-- Project 2 -->
+                <div class="group relative rounded-[2rem] overflow-hidden shadow-2xl project-card h-[400px]">
+                    <img src="https://vid.alarabiya.net/images/2023/06/25/311e9b41-cfd6-488c-bd56-111066d0f68e/311e9b41-cfd6-488c-bd56-111066d0f68e_16x9_1200x676.jpg" alt="المشاعر المقدسة" class="absolute inset-0 w-full h-full object-cover">
+                    <div class="img-gradient-overlay"></div>
+                    <div class="absolute bottom-0 left-0 right-0 p-8 z-10 translate-y-6 group-hover:translate-y-0 transition-transform duration-500">
+                        <span class="text-brand-accent text-sm font-bold uppercase tracking-wider neon-text-gold mb-2 block" data-i18n="proj_cat_holy">المشاعر المقدسة</span>
+                        <h3 class="text-white text-2xl font-extrabold mb-3" data-i18n="proj_4_title">تطوير مرافق المشاعر المقدسة</h3>
+                        <p class="text-gray-300 text-sm opacity-0 h-0 group-hover:opacity-100 group-hover:h-auto transition-all duration-500 leading-relaxed font-medium" data-i18n="proj_4_desc">أعمال إشراف، وتطوير البنية التحتية، وتنظيم إدارة الحشود في منى ومزدلفة وعرفة. العميل: وزارة الحج والعمرة.</p>
+                    </div>
+                </div>
+
+                <!-- Project 3 -->
+                <div class="group relative rounded-[2rem] overflow-hidden shadow-2xl project-card h-[400px]">
+                    <img src="https://www.alyaum.com/uploads/images/2023/01/12/1805797.png" alt="بنية تحتية وسيول" class="absolute inset-0 w-full h-full object-cover bg-white">
+                    <div class="img-gradient-overlay"></div>
+                    <div class="absolute bottom-0 left-0 right-0 p-8 z-10 translate-y-6 group-hover:translate-y-0 transition-transform duration-500">
+                        <span class="text-brand-accent text-sm font-bold uppercase tracking-wider neon-text-gold mb-2 block" data-i18n="proj_cat_infra">بنية تحتية</span>
+                        <h3 class="text-white text-2xl font-extrabold mb-3" data-i18n="proj_6_title">شبكات درء أخطار السيول</h3>
+                        <p class="text-gray-300 text-sm opacity-0 h-0 group-hover:opacity-100 group-hover:h-auto transition-all duration-500 leading-relaxed font-medium" data-i18n="proj_6_desc">إعداد الدراسات الهيدرولوجية وتصميم شبكات وقنوات تصريف مياه الأمطار المعقدة لحماية المدن.</p>
+                    </div>
+                </div>
+
+                <!-- Project 4 (Airports) -->
+                <div class="group relative rounded-[2rem] overflow-hidden shadow-2xl project-card h-[400px]">
+                    <img src="https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&q=80&w=1200" alt="مطار الملك عبدالله" class="absolute inset-0 w-full h-full object-cover">
+                    <div class="img-gradient-overlay"></div>
+                    <div class="absolute bottom-0 left-0 right-0 p-8 z-10 translate-y-6 group-hover:translate-y-0 transition-transform duration-500">
+                        <span class="text-brand-accent text-sm font-bold uppercase tracking-wider neon-text-gold mb-2 block" data-i18n="proj_cat_airports">المطارات</span>
+                        <h3 class="text-white text-2xl font-extrabold mb-3" data-i18n="proj_2_title">مطار الملك عبدالله بجازان</h3>
+                        <p class="text-gray-300 text-sm opacity-0 h-0 group-hover:opacity-100 group-hover:h-auto transition-all duration-500 leading-relaxed font-medium" data-i18n="proj_2_desc">مراجعة التصاميم والإشراف الشامل على البناء بسعة 2.4 مليون مسافر سنوياً. العميل: تجمع مطارات الثاني.</p>
+                    </div>
+                </div>
+
+                <!-- Project 5 (Housing NHC) -->
+                <div class="group relative rounded-[2rem] overflow-hidden shadow-2xl project-card h-[400px]">
+                    <img src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&q=80&w=1200" alt="مشاريع إسكان" class="absolute inset-0 w-full h-full object-cover">
+                    <div class="img-gradient-overlay"></div>
+                    <div class="absolute bottom-0 left-0 right-0 p-8 z-10 translate-y-6 group-hover:translate-y-0 transition-transform duration-500">
+                        <span class="text-brand-accent text-sm font-bold uppercase tracking-wider neon-text-gold mb-2 block" data-i18n="proj_cat_housing">تطوير عمراني</span>
+                        <h3 class="text-white text-2xl font-extrabold mb-3" data-i18n="proj_3_title">مشاريع الضواحي السكنية</h3>
+                        <p class="text-gray-300 text-sm opacity-0 h-0 group-hover:opacity-100 group-hover:h-auto transition-all duration-500 leading-relaxed font-medium" data-i18n="proj_3_desc">إدارة المشاريع والإشراف الهندسي لآلاف الوحدات السكنية المبتكرة. العميل: الشركة الوطنية للإسكان NHC.</p>
+                    </div>
+                </div>
+
+                <!-- Project 6 (USA Hospital) -->
+                <div class="group relative rounded-[2rem] overflow-hidden shadow-2xl project-card h-[400px]">
+                    <img src="https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&q=80&w=1200" alt="مستشفى لوثران" class="absolute inset-0 w-full h-full object-cover">
+                    <div class="img-gradient-overlay"></div>
+                    <div class="absolute bottom-0 left-0 right-0 p-8 z-10 translate-y-6 group-hover:translate-y-0 transition-transform duration-500">
+                        <span class="text-brand-accent text-sm font-bold uppercase tracking-wider neon-text-gold mb-2 block" data-i18n="proj_cat_medical">مرافق طبية دولية</span>
+                        <h3 class="text-white text-2xl font-extrabold mb-3" data-i18n="proj_5_title">مستشفى لوثران العام - أمريكا</h3>
+                        <p class="text-gray-300 text-sm opacity-0 h-0 group-hover:opacity-100 group-hover:h-auto transition-all duration-500 leading-relaxed font-medium" data-i18n="proj_5_desc">التصميم والإشراف على الأعمال الميكانيكية والكهربائية (MEP) في شيكاغو، الولايات المتحدة الأمريكية.</p>
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+
+
+    <!-- JavaScript -->
+    <script>
+        // --- 1. SPA Navigation (All Projects Page Toggle) ---
+        function toggleProjectsPage(show) {
+            const mainContent = document.getElementById('main-content');
+            const allProjectsPage = document.getElementById('all-projects-page');
+            
+            if (show) {
+                mainContent.classList.add('hidden');
+                allProjectsPage.classList.remove('hidden');
+            } else {
+                allProjectsPage.classList.add('hidden');
+                mainContent.classList.remove('hidden');
+            }
+            window.scrollTo(0, 0); // Scroll to top on navigation
+        }
+
+
+        // --- 2. Canvas Particle Neon Background ---
+        const canvas = document.getElementById('particle-canvas');
+        const ctx = canvas.getContext('2d');
+        let width, height, particles;
+
+        function initParticles() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+            particles = [];
+            const particleCount = width < 768 ? 40 : 80;
+            
+            for (let i = 0; i < particleCount; i++) {
+                particles.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    vx: (Math.random() - 0.5) * 0.5,
+                    vy: (Math.random() - 0.5) * 0.5,
+                    radius: Math.random() * 2 + 1
+                });
+            }
+        }
+
+        let mouse = { x: null, y: null };
+        window.addEventListener('mousemove', (e) => {
+            mouse.x = e.x;
+            mouse.y = e.y;
+        });
+        window.addEventListener('mouseout', () => {
+            mouse.x = null;
+            mouse.y = null;
+        });
+
+        function animateParticles() {
+            requestAnimationFrame(animateParticles);
+            ctx.clearRect(0, 0, width, height);
+            
+            for (let i = 0; i < particles.length; i++) {
+                let p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+
+                if (p.x < 0 || p.x > width) p.vx *= -1;
+                if (p.y < 0 || p.y > height) p.vy *= -1;
+
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(5, 150, 105, 0.5)';
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = '#059669';
+                ctx.fill();
+
+                for (let j = i + 1; j < particles.length; j++) {
+                    let p2 = particles[j];
+                    let dist = Math.hypot(p.x - p2.x, p.y - p2.y);
+                    
+                    if (dist < 150) {
+                        ctx.beginPath();
+                        ctx.moveTo(p.x, p.y);
+                        ctx.lineTo(p2.x, p2.y);
+                        let opacity = 1 - (dist / 150);
+                        ctx.strokeStyle = `rgba(5, 150, 105, ${opacity * 0.2})`;
+                        ctx.lineWidth = 1;
+                        ctx.stroke();
+                    }
+                }
+
+                if (mouse.x != null && mouse.y != null) {
+                    let mouseDist = Math.hypot(p.x - mouse.x, p.y - mouse.y);
+                    if (mouseDist < 200) {
+                        ctx.beginPath();
+                        ctx.moveTo(p.x, p.y);
+                        ctx.lineTo(mouse.x, mouse.y);
+                        let mOpacity = 1 - (mouseDist / 200);
+                        ctx.strokeStyle = `rgba(212, 175, 55, ${mOpacity * 0.4})`; // New darker accent gold
+                        ctx.lineWidth = 1.5;
+                        ctx.shadowBlur = 5;
+                        ctx.shadowColor = '#d4af37';
+                        ctx.stroke();
+                        ctx.shadowBlur = 0; 
+                    }
+                }
+            }
+        }
+
+        initParticles();
+        animateParticles();
+        window.addEventListener('resize', initParticles);
+
+
+        // --- 3. Ultimate Ken Burns Slider ---
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const dots = document.querySelectorAll('#slider-dots button');
+        let slideInterval;
+        
+        function setSlide(index) {
+            slides[currentSlide].classList.remove('active');
+            dots[currentSlide].classList.remove('bg-brand-accent', 'w-12', 'shadow-[0_0_10px_rgba(212,175,55,0.8)]');
+            dots[currentSlide].classList.add('bg-white/40', 'w-4');
+            
+            currentSlide = index;
+            
+            slides[currentSlide].classList.add('active');
+            dots[currentSlide].classList.remove('bg-white/40', 'w-4');
+            dots[currentSlide].classList.add('bg-brand-accent', 'w-12', 'shadow-[0_0_10px_rgba(212,175,55,0.8)]');
+            
+            resetInterval();
+        }
+
+        function nextSlide() { setSlide((currentSlide + 1) % slides.length); }
+        function prevSlide() { setSlide((currentSlide - 1 + slides.length) % slides.length); }
+        function resetInterval() {
+            clearInterval(slideInterval);
+            slideInterval = setInterval(nextSlide, 7000); 
+        }
+        resetInterval();
+
+
+        // --- 4. Scroll Animations & Counters ---
+        const observerOptions = { root: null, rootMargin: '0px', threshold: 0.1 };
+        const observer = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    
+                    const counters = entry.target.querySelectorAll('.counter');
+                    if(counters.length > 0) {
+                        counters.forEach(counter => {
+                            const target = +counter.getAttribute('data-target');
+                            const duration = 2500; 
+                            const increment = target / (duration / 16); 
+                            let current = 0;
+                            const updateCounter = () => {
+                                current += increment;
+                                if(current < target) {
+                                    counter.innerText = Math.ceil(current);
+                                    requestAnimationFrame(updateCounter);
+                                } else {
+                                    counter.innerText = target;
+                                }
+                            };
+                            updateCounter();
+                            counter.classList.remove('counter');
+                        });
+                    }
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.fade-in-up').forEach(element => observer.observe(element));
+
+
+        // --- 5. Navbar Glassmorphism Scroll ---
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                nav.classList.add('nav-scrolled', 'py-0');
+                nav.classList.remove('py-2');
+            } else {
+                nav.classList.remove('nav-scrolled', 'py-0');
+                nav.classList.add('py-2');
+            }
+        });
+
+        const btn = document.getElementById('mobile-menu-btn');
+        const menu = document.getElementById('mobile-menu');
+        btn.addEventListener('click', () => menu.classList.toggle('hidden'));
+        document.querySelectorAll('#mobile-menu a').forEach(link => {
+            link.addEventListener('click', () => menu.classList.add('hidden'));
+        });
+
+
+        // --- 6. Translation Logic ---
+        const translations = {
+            ar: {
+                nav_home: "الرئيسية",
+                nav_about: "من نحن",
+                nav_ranking: "الاعتمادات",
+                nav_services: "الخدمات",
+                nav_projects: "المشاريع",
+                nav_clients: "عملائنا",
+                nav_contact: "اتصل بنا",
+                hero_badge: "رواد الاستشارات الهندسية العالمية",
+                hero_title: "نصنع معالم الغد، <br/><span class='text-brand-accent neon-text-gold'>اليوم</span>",
+                hero_subtitle: "حلول هندسية متكاملة، مستدامة ومبتكرة تمتد عبر الشرق الأوسط وأفريقيا لخدمة القطاعين العام والخاص بأعلى معايير الجودة العالمية والتكنولوجيا المتقدمة.",
+                btn_services: "<span class='relative z-10'>اكتشف الإبداع الهندسي</span><div class='absolute inset-0 h-full w-full bg-white opacity-0 group-hover:opacity-20 transition-opacity'></div>",
+                btn_contact: "تصفح مشاريعنا <i class='fas fa-play ml-3 rtl:mr-3 rtl:ml-0 rtl:rotate-180 text-sm group-hover:text-brand-accent transition-colors'></i>",
+                stat_years: "عاماً من الخبرة",
+                stat_projects: "مشروع منجز",
+                stat_branches: "فرعاً حول العالم",
+                stat_iso: "معايير عالمية",
+                about_label: "نظرة عامة",
+                about_title: "نرسخ أسس <span class='text-brand-secondary'>التميز الهندسي</span>",
+                about_desc1: "يورو كونسلت هي شركة استشارات هندسية دولية متعددة التخصصات تأسست في المملكة العربية السعودية. على مر السنين، قمنا بتوسيع بصمتنا بسرعة لتقديم حلول هندسية مبتكرة، متكاملة، ومستدامة.",
+                about_desc2: "بفضل طواقمنا الهندسية المتمرسة وشبكة مكاتبنا، نفخر بتنفيذ مشاريع عملاقة تصنع الفارق للقطاعين العام والخاص بثقة وموثوقية عالية، محلياً وعالمياً.",
+                mission_title: "مهمتنا",
+                mission_desc: "تقديم حلول هندسية مبتكرة وعالية الجودة بكفاءة وتنافسية لتعظيم القيمة المضافة لشركائنا.",
+                vision_title: "رؤيتنا",
+                vision_desc: "الريادة العالمية كخيار أول للاستشارات الهندسية وإدارة المشروعات الكبرى.",
+                ranking_label: "الاعتمادات والتصنيف العالمي",
+                ranking_title: "نلتزم بأعلى معايير الجودة",
+                ranking_desc1: "نفتخر بتواجدنا ضمن أفضل المكاتب الهندسية عالمياً في قائمة <strong class='text-brand-accent'>ENR Ranking</strong>، والتزامنا الصارم بمعايير الأيزو العالمية (ISO 9001, 45001, 31000, 21502).",
+                services_label: "مجالات خبراتنا",
+                services_title: "خدمات هندسية <span class='text-brand-secondary'>متكاملة</span>",
+                srv_highway: "الطرق السريعة والجسور",
+                srv_highway_desc: "تصميم هندسي متقدم للطرق الحضرية، التقاطعات، الجسور والأنفاق مع دراسات مرورية متكاملة.",
+                srv_airports: "المطارات",
+                srv_airports_desc: "تخطيط وتصميم مرافق الطيران بما في ذلك المدارج، مباني الركاب، وتطوير البنية التحتية للملاحة.",
+                srv_masterplan: "تخطيط المدن والمخططات",
+                srv_masterplan_desc: "تخطيط استراتيجي وعمراني للمدن والمشاريع الكبرى وتنسيق البيئة والمناظر الطبيعية.",
+                srv_buildings: "المباني والمشاريع الكبرى",
+                srv_buildings_desc: "تصميم وإشراف على المجمعات السكنية، التجارية، المستشفيات، والمنشآت التعليمية وفق أعلى المعايير.",
+                srv_infra: "البنية التحتية والبيئة",
+                srv_infra_desc: "هندسة شبكات المياه، الصرف الصحي، درء السيول، بالإضافة للدراسات البيئية المتخصصة.",
+                srv_pm: "إدارة المشاريع والإشراف",
+                srv_pm_desc: "إشراف هندسي ميداني متكامل، إدارة العقود والمقاولين، والتحكم في الميزانيات والجداول الزمنية.",
+                projects_label: "سجل إنجازاتنا",
+                projects_title: "مشاريع تركت بصمة",
+                btn_all_projects: "تصفح كل المشاريع <i class='fas fa-arrow-left rtl:rotate-180 group-hover:-translate-x-1 transition-transform'></i>",
+                proj_cat_roads: "طرق وجسور",
+                proj_1_title: "طريق جدة - مكة السريع المباشر",
+                proj_1_desc: "دراسات وتصميم تفصيلي لـ 70 كم طريق مزدوج مع 8 تقاطعات حرة رئيسية. العميل: وزارة النقل السعودية.",
+                proj_cat_airports: "المطارات",
+                proj_2_title: "مطار الملك عبدالله بجازان",
+                proj_2_desc: "مراجعة التصاميم والإشراف الشامل على البناء بسعة 2.4 مليون مسافر سنوياً. العميل: تجمع مطارات الثاني.",
+                proj_cat_housing: "تطوير عمراني",
+                proj_3_title: "مشاريع الضواحي السكنية",
+                proj_3_desc: "إدارة المشاريع والإشراف الهندسي لآلاف الوحدات السكنية المبتكرة. العميل: الشركة الوطنية للإسكان NHC.",
+                proj_cat_holy: "المشاعر المقدسة",
+                proj_4_title: "تطوير مرافق المشاعر المقدسة",
+                proj_4_desc: "أعمال إشراف، وتطوير البنية التحتية، وتنظيم إدارة الحشود في منى ومزدلفة وعرفة. العميل: وزارة الحج والعمرة.",
+                proj_cat_medical: "مرافق طبية دولية",
+                proj_5_title: "مستشفى لوثران العام - أمريكا",
+                proj_5_desc: "التصميم والإشراف على الأعمال الميكانيكية والكهربائية (MEP) في شيكاغو، الولايات المتحدة الأمريكية.",
+                proj_cat_infra: "بنية تحتية",
+                proj_6_title: "شبكات درء أخطار السيول",
+                proj_6_desc: "إعداد الدراسات الهيدرولوجية وتصميم شبكات وقنوات تصريف مياه الأمطار المعقدة لحماية المدن.",
+                clients_label: "شركاء النجاح",
+                clients_title: "نعتز بثقة أهم القطاعات",
+                footer_desc: "نقدم استشارات هندسية احترافية مدعومة بعقود من الخبرة العالمية وشهادات الأيزو المعتمدة (ISO 9001, 45001, 31000, 21502). شريكك الموثوق لبناء المستقبل.",
+                footer_offices: "<div class='w-2 h-2 rounded-full bg-brand-accent shadow-[0_0_8px_#d4af37]'></div> مكاتبنا الرئيسية",
+                office_ksa: "المملكة العربية السعودية",
+                loc_riyadh: "الرياض",
+                loc_makkah: "مكة المكرمة",
+                loc_madinah: "المدينة المنورة",
+                loc_dammam: "الدمام",
+                footer_contact: "<div class='w-2 h-2 rounded-full bg-brand-accent shadow-[0_0_8px_#d4af37]'></div> تواصل معنا",
+                copyright: "© 2026 يورو كونسلت للاستشارات الهندسية. جميع الحقوق محفوظة.",
+                page_projects_title: "سجل المشاريع الشامل",
+                page_projects_desc: "استكشف إنجازات يورو كونسلت محلياً وعالمياً",
+                btn_back: "العودة للرئيسية"
+            },
+            en: {
+                nav_home: "Home",
+                nav_about: "About",
+                nav_ranking: "Accreditations",
+                nav_services: "Services",
+                nav_projects: "Projects",
+                nav_clients: "Clients",
+                nav_contact: "Contact",
+                hero_badge: "Global Engineering Consultants",
+                hero_title: "Shaping Tomorrow's Landmarks, <br/><span class='text-brand-accent neon-text-gold'>Today</span>",
+                hero_subtitle: "Integrated, sustainable, and innovative engineering solutions spanning the Middle East & Africa, serving public & private sectors with advanced technology.",
+                btn_services: "<span class='relative z-10'>Discover Excellence</span><div class='absolute inset-0 h-full w-full bg-white opacity-0 group-hover:opacity-20 transition-opacity'></div>",
+                btn_contact: "View Projects <i class='fas fa-play ml-3 rtl:mr-3 rtl:ml-0 rtl:rotate-180 text-sm group-hover:text-brand-accent transition-colors'></i>",
+                stat_years: "Years of Excellence",
+                stat_projects: "Completed Projects",
+                stat_branches: "Global Branches",
+                stat_iso: "Certified Standards",
+                about_label: "OVERVIEW",
+                about_title: "Foundations of <span class='text-brand-secondary'>Engineering Excellence</span>",
+                about_desc1: "Euro Consult is an international, multi-disciplinary engineering consultancy founded in Saudi Arabia. Over the years, we have rapidly expanded to deliver innovative, integrated, and sustainable solutions.",
+                about_desc2: "Backed by our experienced engineering teams and network of offices, we take pride in executing mega-projects with high reliability and trust, both locally and globally.",
+                mission_title: "Our Mission",
+                mission_desc: "Delivering innovative, high-quality engineering solutions efficiently to maximize value for our partners.",
+                vision_title: "Our Vision",
+                vision_desc: "Global leadership as the first choice for engineering consultancy and mega-project management.",
+                ranking_label: "Accreditations & Global Ranking",
+                ranking_title: "Committed to the Highest Quality",
+                ranking_desc1: "At Euro Consult, we are proud to be recognized among the top engineering firms globally, ranked in the prestigious <strong class='text-brand-accent'>ENR Ranking</strong>, and our strict adherence to ISO standards (9001, 45001, 31000, 21502).",
+                services_label: "OUR EXPERTISE",
+                services_title: "Comprehensive <span class='text-brand-secondary'>Services</span>",
+                srv_highway: "Highways & Bridges",
+                srv_highway_desc: "Advanced design for urban roads, interchanges, bridges, and tunnels along with integrated traffic studies.",
+                srv_airports: "Airports",
+                srv_airports_desc: "Planning and design of aviation facilities including runways, terminals, and navigation infrastructure.",
+                srv_masterplan: "Master Planning & Urban Design",
+                srv_masterplan_desc: "Strategic and urban planning for cities, mega-projects, and landscape architecture.",
+                srv_buildings: "Buildings & Mega Projects",
+                srv_buildings_desc: "Design & supervision of residential, commercial complexes, hospitals, and educational facilities.",
+                srv_infra: "Infrastructure & Environment",
+                srv_infra_desc: "Water networks, sewage, storm drainage engineering, plus specialized environmental studies.",
+                srv_pm: "Project Management & Supervision",
+                srv_pm_desc: "Comprehensive site supervision, contract management, QA/QC, and budget/schedule control.",
+                projects_label: "TRACK RECORD",
+                projects_title: "Projects Making an Impact",
+                btn_all_projects: "Browse All Projects <i class='fas fa-arrow-right group-hover:translate-x-1 transition-transform'></i>",
+                proj_cat_roads: "Roads & Bridges",
+                proj_1_title: "Jeddah - Makkah Direct Expressway",
+                proj_1_desc: "Detailed design for a 70 km dual carriageway with 8 major interchanges. Client: Ministry of Transport.",
+                proj_cat_airports: "Airports",
+                proj_2_title: "King Abdullah Airport, Jazan",
+                proj_2_desc: "Design review and construction supervision for 2.4M passengers/year capacity. Client: Cluster 2.",
+                proj_cat_housing: "Urban Development",
+                proj_3_title: "Residential Suburbs Projects",
+                proj_3_desc: "Project management and supervision for thousands of innovative housing units. Client: NHC.",
+                proj_cat_holy: "Holy Sites",
+                proj_4_title: "Holy Sites Facilities Development",
+                proj_4_desc: "Supervision, infrastructure development, and crowd management in Mina, Muzdalifah, and Arafat. Client: Ministry of Hajj.",
+                proj_cat_medical: "International Medical",
+                proj_5_title: "Lutheran General Hospital - USA",
+                proj_5_desc: "Design and supervision of Mechanical, Electrical, and Plumbing (MEP) works in Chicago, IL.",
+                proj_cat_infra: "Infrastructure",
+                proj_6_title: "Stormwater Drainage Networks",
+                proj_6_desc: "Hydrological studies and complex drainage network designs for city protection.",
+                clients_label: "Success Partners",
+                clients_title: "Trusted by Leading Sectors",
+                footer_desc: "Providing professional engineering consultancy backed by global experience and ISO certifications (9001, 45001, 31000, 21502). Your trusted partner for the future.",
+                footer_offices: "<div class='w-2 h-2 rounded-full bg-brand-accent shadow-[0_0_8px_#d4af37]'></div> Main Offices",
+                office_ksa: "Saudi Arabia",
+                loc_riyadh: "Riyadh",
+                loc_makkah: "Makkah",
+                loc_madinah: "Al Madinah",
+                loc_dammam: "Dammam",
+                footer_contact: "<div class='w-2 h-2 rounded-full bg-brand-accent shadow-[0_0_8px_#d4af37]'></div> Contact Us",
+                copyright: "© 2026 Euro Consult For Engineering Consultancy. All rights reserved.",
+                page_projects_title: "Comprehensive Projects Record",
+                page_projects_desc: "Explore Euro Consult's local and global achievements",
+                btn_back: "Back to Home"
+            }
+        };
+
+        let currentLang = 'ar';
+        const langToggleBtn = document.getElementById('lang-toggle');
+        const langToggleBtnMobile = document.getElementById('lang-toggle-mobile');
+
+        function setLanguage(lang) {
+            currentLang = lang;
+            document.documentElement.lang = lang;
+            document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+            
+            const btnContent = lang === 'ar' 
+                ? '<span class="relative z-10 flex items-center gap-2"><i class="fas fa-globe"></i> EN</span><div class="absolute inset-0 h-full w-full bg-white opacity-0 group-hover:opacity-20 transition-opacity"></div>' 
+                : '<span class="relative z-10 flex items-center gap-2"><i class="fas fa-globe"></i> عربي</span><div class="absolute inset-0 h-full w-full bg-white opacity-0 group-hover:opacity-20 transition-opacity"></div>';
+            
+            langToggleBtn.innerHTML = btnContent;
+            langToggleBtnMobile.innerHTML = lang === 'ar' ? '<i class="fas fa-globe"></i> EN' : '<i class="fas fa-globe"></i> عربي';
+
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (translations[lang][key]) {
+                    el.innerHTML = translations[lang][key]; 
+                }
+            });
+        }
+
+        langToggleBtn.addEventListener('click', () => { setLanguage(currentLang === 'ar' ? 'en' : 'ar'); });
+        langToggleBtnMobile.addEventListener('click', () => { setLanguage(currentLang === 'ar' ? 'en' : 'ar'); });
+
+    </script>
+</body>
+</html>
